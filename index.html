@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VTA Narahenpita - NVQ Level 5 in ICT</title>
+<style>
+:root{
+  --red:#9b1d3f; --red-deep:#5c0f24; --red-glow:#e85c7a;
+  --gold:#ffd166; --gold-deep:#f4a261; --white:#fff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;color:#fff;background:#12030a;overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
+
+/* ---------- Background ---------- */
+.stage{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#3a0a1b 0%,#12030a 60%,#070106 100%)}
+.orb{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;animation:float 14s ease-in-out infinite alternate}
+.orb.a{width:520px;height:520px;left:-120px;top:-140px;background:radial-gradient(circle,#e85c7a,#7a1030 70%)}
+.orb.b{width:440px;height:440px;right:-120px;top:20%;background:radial-gradient(circle,#ffd166,#9b1d3f 70%);animation-delay:-4s;opacity:.35}
+.orb.c{width:380px;height:380px;left:30%;bottom:-160px;background:radial-gradient(circle,#c2264f,#2a0612 70%);animation-delay:-8s}
+@keyframes float{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(40px,-30px,0) scale(1.08)}}
+.grid-floor{position:absolute;left:-50%;right:-50%;bottom:-10%;height:60%;
+  background-image:linear-gradient(rgba(255,209,102,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,209,102,.12) 1px,transparent 1px);
+  background-size:60px 60px;transform:perspective(500px) rotateX(62deg);transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%);animation:drift 20s linear infinite}
+@keyframes drift{to{background-position:0 60px}}
+
+/* ---------- Preloader ---------- */
+#preloader{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 40%,#3a0a1b,#070106);transition:opacity .7s ease,visibility .7s}
+#preloader.done{opacity:0;visibility:hidden}
+.logo-3d{width:min(560px,80vw);perspective:900px}
+.logo-3d img{width:100%;display:block;border-radius:18px;background:#fff;padding:18px 26px;box-shadow:0 40px 80px -20px rgba(0,0,0,.7),0 0 0 6px rgba(255,209,102,.25);animation:logoIn 1.6s cubic-bezier(.2,.9,.2,1) both}
+@keyframes logoIn{0%{transform:rotateY(-90deg) translateZ(-200px);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+.bar{margin-top:28px;width:min(360px,70vw);height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#e85c7a);box-shadow:0 0 18px #ffd166;animation:load 1.8s ease forwards}
+@keyframes load{to{width:100%}}
+.loading-text{margin-top:14px;font-size:13px;letter-spacing:.2em;color:rgba(255,255,255,.7);text-transform:uppercase}
+
+/* ---------- Top bar & stepper ---------- */
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 18px;background:rgba(20,3,12,.6);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand img{height:38px;background:#fff;border-radius:8px;padding:4px 10px}
+.brand b{font-size:15px;white-space:nowrap}
+.stepper{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+.stepper::-webkit-scrollbar{display:none}
+.step{cursor:pointer;flex:0 0 auto;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:8px 14px;font:600 13px/1 inherit;font-family:inherit;transition:transform .2s,background .2s}
+.step:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
+.step.on{background:linear-gradient(135deg,#ffd166,#f4a261);color:#2a0612;border-color:transparent;box-shadow:0 8px 20px rgba(255,209,102,.4)}
+.step .n{opacity:.7;margin-right:4px}
+
+/* ---------- Screens ---------- */
+.screen{display:none;max-width:1140px;margin:0 auto;padding:26px 16px 110px;perspective:1400px}
+.screen.on{display:block;animation:pageIn .75s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pageIn{0%{opacity:0;transform:rotateX(14deg) translateY(40px) scale(.97)}100%{opacity:1;transform:none}}
+
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.1;margin:0 0 12px;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#ffd6df 60%,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:clamp(20px,2.6vw,24px);margin:0 0 10px}
+h3{font-size:18px;margin:0 0 8px}
+p{color:rgba(255,255,255,.85);line-height:1.6;margin:0 0 12px}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#ffd166;margin-bottom:10px}
+
+/* Glass slab (3D card) */
+.slab{position:relative;border-radius:24px;padding:22px;margin-bottom:20px;min-width:0;
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 60%),linear-gradient(135deg,rgba(155,29,63,.55),rgba(40,8,20,.75));
+  border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 30px 60px -25px rgba(0,0,0,.7),0 6px 0 -2px rgba(0,0,0,.35);
+  transform-style:preserve-3d;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.slab::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.16) 50%,transparent 65%);background-size:250% 100%;animation:sheen 6s linear infinite;mix-blend-mode:overlay}
+@keyframes sheen{0%{background-position:150% 0}100%{background-position:-150% 0}}
+.tilt{transition:transform .25s ease,box-shadow .3s;will-change:transform}
+.tilt:hover{box-shadow:0 40px 70px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,209,102,.35)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+
+/* Buttons */
+.btn{cursor:pointer;border:0;border-radius:16px;padding:13px 20px;font:700 15px/1 inherit;font-family:inherit;color:#2a0612;background:linear-gradient(180deg,#ffe08a,#f4a261);box-shadow:0 10px 0 #b8562a,0 18px 28px -8px rgba(0,0,0,.6);transition:transform .12s,box-shadow .12s;touch-action:manipulation}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(6px);box-shadow:0 4px 0 #b8562a,0 8px 14px -6px rgba(0,0,0,.6)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn.ghost{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05));box-shadow:0 8px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn.red{color:#fff;background:linear-gradient(180deg,#e85c7a,#9b1d3f);box-shadow:0 10px 0 #5c0f24,0 18px 28px -8px rgba(0,0,0,.6)}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.tile{cursor:pointer;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 14px;margin:6px;min-width:64px;font:700 15px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04));box-shadow:0 6px 0 rgba(0,0,0,.35);transition:transform .12s;touch-action:manipulation}
+.tile:hover{transform:translateY(-2px)}
+.tile:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.tile.on{background:linear-gradient(180deg,#ffe08a,#f4a261);color:#2a0612}
+.tile.right{background:linear-gradient(180deg,#5ee6b0,#1f9d6b);color:#06261a}
+.tile.wrong{background:linear-gradient(180deg,#ff8fab,#c2264f)}
+.tile:disabled{opacity:.6;cursor:default}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,209,102,.16);color:#ffd166;border:1px solid rgba(255,209,102,.35)}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#ffd166}
+.feedback{font-weight:700;min-height:1.5em;margin-top:8px}
+
+/* Welcome */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero-art{position:relative;height:300px;perspective:1000px}
+.cube{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;transform-style:preserve-3d;animation:spin3d 14s linear infinite}
+.cube div{position:absolute;inset:0;border:1px solid rgba(255,209,102,.6);background:linear-gradient(135deg,rgba(232,92,122,.5),rgba(155,29,63,.35));border-radius:14px}
+.cube .f1{transform:translateZ(85px)}.cube .f2{transform:rotateY(180deg) translateZ(85px)}
+.cube .f3{transform:rotateY(90deg) translateZ(85px)}.cube .f4{transform:rotateY(-90deg) translateZ(85px)}
+.cube .f5{transform:rotateX(90deg) translateZ(85px)}.cube .f6{transform:rotateX(-90deg) translateZ(85px)}
+@keyframes spin3d{to{transform:rotateX(360deg) rotateY(360deg)}}
+
+/* Email (phish game & welcome quiz) */
+.email{border-radius:16px;padding:16px;background:#fff;color:#1b0710;font-size:15px;box-shadow:0 20px 40px -18px rgba(0,0,0,.6)}
+.email .hd{color:#6b7280;font-size:13px;margin-bottom:8px;border-bottom:1px solid #eee;padding-bottom:8px;word-break:break-word}
+.email p{color:#1b0710}
+.flag{cursor:pointer;border-radius:6px;padding:1px 4px;background:rgba(232,92,122,.12);border-bottom:2px dashed #c2264f}
+.flag.found{background:#c2264f;color:#fff;border-bottom-color:transparent}
+
+/* Quiz */
+.qbox{border-radius:16px;padding:16px;margin-bottom:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 30px -18px rgba(0,0,0,.7);min-width:0}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 15px;border-radius:14px;cursor:pointer;font:600 15px/1.3 inherit;font-family:inherit;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);transition:transform .15s,background .2s;touch-action:manipulation}
+.opt:hover:not(:disabled){transform:translateX(6px);background:rgba(255,255,255,.16)}
+.opt.right{background:linear-gradient(135deg,#1f9d6b,#0d6b4a);border-color:#5ee6b0}
+.opt.wrong{background:linear-gradient(135deg,#c2264f,#7a1030);border-color:#ff8fab}
+
+/* Modules */
+.mcard{padding:20px;border-radius:22px;cursor:pointer;background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03)),linear-gradient(135deg,rgba(155,29,63,.5),rgba(40,8,20,.7));border:1px solid rgba(255,255,255,.14);box-shadow:0 22px 40px -22px rgba(0,0,0,.8);transform-style:preserve-3d;transition:transform .25s ease;min-width:0}
+.mcard .num{font-size:40px;font-weight:800;color:rgba(255,209,102,.3);line-height:1;transform:translateZ(30px)}
+.mcard .t{transform:translateZ(20px)}
+.mcard.sem2{background:linear-gradient(160deg,rgba(255,209,102,.18),rgba(255,255,255,.03)),linear-gradient(135deg,rgba(232,92,122,.4),rgba(40,8,20,.7))}
+.semhead{display:flex;align-items:center;gap:12px;margin:24px 0 14px}
+.semhead::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,209,102,.6),transparent)}
+.points li{margin:8px 0;color:rgba(255,255,255,.88)}
+.module-detail{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:860px){.module-detail{grid-template-columns:1fr}}
+
+/* Level 5 */
+.ladder{display:flex;flex-direction:column;gap:12px}
+.rung{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);opacity:0;animation:rungIn .7s cubic-bezier(.2,.8,.2,1) forwards}
+.rung:nth-child(1){animation-delay:.05s}.rung:nth-child(2){animation-delay:.12s}.rung:nth-child(3){animation-delay:.19s}
+.rung:nth-child(4){animation-delay:.26s}.rung:nth-child(5){animation-delay:.33s}.rung:nth-child(6){animation-delay:.4s}.rung:nth-child(7){animation-delay:.47s}
+@keyframes rungIn{from{opacity:0;transform:translateX(-40px) rotateY(20deg)}to{opacity:1;transform:none}}
+.rung .lvl{min-width:82px;text-align:center;padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:800}
+.rung.l5{background:linear-gradient(135deg,rgba(232,92,122,.5),rgba(92,15,36,.8));border-color:#ffd166;box-shadow:0 20px 40px -18px rgba(232,92,122,.7);transform:scale(1.02)}
+.rung.l5 .lvl{background:linear-gradient(135deg,#ffe08a,#f4a261);color:#2a0612}
+.tbl{overflow-x:auto;border-radius:16px;border:1px solid rgba(255,255,255,.12)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:12px;background:rgba(255,209,102,.12);color:#ffd166;white-space:nowrap}
+td{padding:11px 12px;border-top:1px solid rgba(255,255,255,.08)}
+
+/* Games */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{cursor:pointer;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;border-radius:999px;padding:9px 16px;font:600 14px/1 inherit;font-family:inherit}
+.tabs button.on{background:linear-gradient(135deg,#ffd166,#f4a261);color:#2a0612;border-color:transparent}
+.game{display:none}.game.on{display:block;animation:pageIn .5s ease both}
+.bank{display:flex;flex-wrap:wrap;gap:10px;padding:14px;border-radius:16px;background:rgba(0,0,0,.25);border:1px dashed rgba(255,209,102,.5);margin-bottom:14px}
+.chip{cursor:grab;user-select:none;padding:9px 15px;border-radius:12px;font:700 15px/1 ui-monospace,Menlo,monospace;color:#fff;background:linear-gradient(180deg,#e85c7a,#9b1d3f);box-shadow:0 6px 0 #5c0f24,0 12px 18px -6px rgba(0,0,0,.6)}
+.chip.sel{outline:3px solid #ffd166}
+.drop{display:inline-block;min-width:96px;padding:5px 12px;border-radius:10px;border:2px dashed #ffd166;background:rgba(255,209,102,.1);color:#ffd166;font:700 15px ui-monospace,Menlo,monospace;text-align:center;cursor:pointer}
+.drop.ok{border-style:solid;background:rgba(31,157,107,.35);border-color:#5ee6b0;color:#fff}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.preview{background:#fff;color:#1b0710;border-radius:14px;padding:14px;overflow:auto}
+.mono{font:14px/1.5 ui-monospace,Menlo,monospace;background:#0b0208;color:#fff;padding:12px;border-radius:12px;white-space:pre-wrap;word-break:break-word}
+input.fill,select.sel{width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px solid #ffd166;background:rgba(0,0,0,.35);color:#fff;font:15px ui-monospace,Menlo,monospace}
+textarea{width:100%;min-height:150px;padding:12px;border-radius:14px;border:1px solid #e85c7a;background:#0b0208;color:#fff;font:14px/1.5 ui-monospace,Menlo,monospace}
+iframe{width:100%;height:200px;border-radius:14px;border:1px solid #e85c7a;background:#fff}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px) rotate(-1deg)}75%{transform:translateX(8px) rotate(1deg)}}
+.swatch{height:90px;border-radius:14px;border:2px solid rgba(255,255,255,.3);box-shadow:inset 0 -10px 20px rgba(0,0,0,.2)}
+
+/* Spin wheel */
+.wheel-stage{position:relative;width:min(300px,80vw);height:min(300px,80vw);margin:0 auto;perspective:900px}
+.wheel{position:absolute;inset:0;border-radius:50%;border:8px solid #5c0f24;transform:rotateX(14deg);transform-style:preserve-3d;background:conic-gradient(#9b1d3f 0 51.43deg,#fff 51.43deg 102.86deg,#e85c7a 102.86deg 154.29deg,#ffd166 154.29deg 205.71deg,#5c0f24 205.71deg 257.14deg,#fff 257.14deg 308.57deg,#f4a261 308.57deg 360deg);box-shadow:0 30px 50px -10px rgba(0,0,0,.8),inset 0 0 40px rgba(0,0,0,.35);transition:transform 4s cubic-bezier(.17,.67,.14,.99)}
+.wlbl{position:absolute;left:50%;top:50%;width:90px;margin-left:-45px;margin-top:-9px;text-align:center;font:800 13px/1 inherit;font-family:inherit;color:#2a0612}
+.needle{position:absolute;top:-18px;left:50%;transform:translateX(-50%);border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #ffd166;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5));z-index:3}
+.spin{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;border:4px solid #fff;cursor:pointer;color:#fff;font:800 14px inherit;font-family:inherit;background:radial-gradient(circle at 35% 30%,#e85c7a,#5c0f24);box-shadow:0 10px 0 #3a0a16,0 16px 24px rgba(0,0,0,.6);z-index:4}
+.spin:active{transform:translateY(4px);box-shadow:0 4px 0 #3a0a16}
+.wmsg{margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4);font-weight:700;color:#ffe08a}
+
+/* Tower */
+.tower{display:flex;flex-direction:column-reverse;align-items:center;gap:6px;min-height:160px;margin:14px 0;transition:transform .3s}
+.tower.wobble{animation:shake .5s}
+.floor{height:26px;border-radius:8px;background:linear-gradient(90deg,#ffd166,#f4a261);box-shadow:0 6px 0 #b8562a;transition:width .4s}
+
+/* Quiz sprint */
+.timer{font:800 28px ui-monospace,Menlo,monospace;color:#ffd166}
+.board li{margin:6px 0}
+
+/* Dock */
+/* Floating app-style dock */
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;display:flex;gap:6px;padding:8px;border-radius:26px;max-width:calc(100vw - 24px);
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06)),rgba(30,5,15,.72);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 22px 40px -12px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.25)}
+.dock button{position:relative;cursor:pointer;border:0;background:transparent;color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:68px;padding:8px 10px 10px;border-radius:18px;transition:transform .18s cubic-bezier(.2,.9,.3,1.4),background .2s}
+.dock button:hover{transform:translateY(-4px)}
+.dock button:active{transform:scale(.92)}
+.dock .ic{font-size:22px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));transition:transform .25s}
+.dock .lb{font-size:11px;font-weight:700;letter-spacing:.02em;opacity:.9}
+.dock button.on{background:linear-gradient(180deg,#ffe08a,#f4a261);color:#2a0612;box-shadow:0 8px 18px rgba(255,209,102,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.dock button.on .ic{transform:translateY(-2px) scale(1.12)}
+.dock button.on::after{content:"";position:absolute;bottom:-6px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#ffd166;box-shadow:0 0 8px #ffd166}
+@media(max-width:480px){.dock{gap:2px;padding:6px}.dock button{min-width:56px;padding:6px 6px 8px}.dock .ic{font-size:20px}.dock .lb{font-size:10px}}
+
+/* Welcome banner */
+.banner{position:relative;text-align:center;padding:28px 18px 10px;margin-bottom:10px}
+.logo-card{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:28px;padding:22px 34px;margin:0 auto 22px;box-shadow:0 0 0 1px rgba(255,209,102,.5),0 0 60px 8px rgba(255,209,102,.45),0 30px 50px -18px rgba(0,0,0,.7);transform:perspective(800px) rotateX(6deg);animation:glowPulse 4s ease-in-out infinite}
+.logo-card img{width:min(560px,78vw);height:auto;display:block}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 0 1px rgba(255,209,102,.5),0 0 50px 4px rgba(255,209,102,.35),0 30px 50px -18px rgba(0,0,0,.7)}50%{box-shadow:0 0 0 1px rgba(255,209,102,.8),0 0 90px 16px rgba(255,209,102,.6),0 30px 50px -18px rgba(0,0,0,.7)}}
+.big-title{font-size:clamp(44px,9vw,96px);line-height:1;margin:0 0 12px;font-weight:900;letter-spacing:-.03em;background:linear-gradient(180deg,#ffd166 0%,#fff 55%,#ffffff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+.banner-line{font-size:clamp(15px,2vw,19px);color:#ffe08a;letter-spacing:.04em;margin:0 0 22px;font-weight:600}
+.banner .hero-art{position:relative;height:220px;margin-top:10px;perspective:1000px}
+.banner .btnrow{margin-top:0}
+.safety-note{font-size:13px;color:rgba(255,255,255,.6);margin-top:12px}
+@media(max-width:600px){.brand b{display:none}.screen{padding-top:18px}}
+</style>
+</head>
+<body>
+
+<div class="stage" aria-hidden="true">
+  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div><div class="grid-floor"></div>
+</div>
+
+<div id="preloader">
+  <div class="logo-3d"><img src="vta-logo.png" alt="VTA logo"></div>
+  <div class="bar"><span></span></div>
+  <div class="loading-text">Loading</div>
+</div>
+
+<!-- WELCOME -->
+<section class="screen" id="s-welcome">
+  <div class="banner">
+    <div class="logo-card"><img src="vta-logo.png" alt="VTA logo"></div>
+    <h1 class="big-title">NVQ Level 5 in ICT</h1>
+    <p class="banner-line">National Diploma &middot; VTA Narahenpita &middot; Open Day 2026</p>
+    <div class="btnrow" style="justify-content:center">
+      <button class="btn" data-go="overview">Start the tour &rarr;</button>
+      <button class="btn ghost" data-go="games">Play the games</button>
+    </div>
+    <div class="hero-art"><div class="cube"><div class="f1"></div><div class="f2"></div><div class="f3"></div><div class="f4"></div><div class="f5"></div><div class="f6"></div></div></div>
+  </div>
+
+  <div class="slab" style="margin-top:20px">
+    <span class="eyebrow">Online safety quiz</span>
+    <h2>Spot the warning signs</h2>
+    <p>This is a demonstration with a <strong>fictional</strong> organisation. Read the message and choose the best answer.</p>
+    <div class="email">
+      <div class="hd">From: notice@vta-demo.example &nbsp;|&nbsp; Subject: URGENT - Your account will be closed in 24 hours!</div>
+      <p>Dear student, we detected unusual activity. Click the link below within 24 hours to confirm your password or your account will be closed.</p>
+    </div>
+    <div id="safetyQuiz" style="margin-top:16px"></div>
+    <p class="safety-note">Never type a password into a link from an email or message. Open the official website yourself.</p>
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section class="screen" id="s-overview">
+  <span class="eyebrow">Course overview</span>
+  <h1>What you will learn</h1>
+  <div class="slab tilt">
+    <p>The NVQ Level 5 in ICT is a National Diploma in Information and Communication Technology. It combines <strong style="color:#ffd166">1 year of institutional training</strong> with <strong style="color:#ffd166">6 months of on-the-job training (OJT)</strong>.</p>
+    <p>The course runs in two semesters. Each module builds one part of the skills an ICT professional needs, from requirements and design to programming, networks, security and workplace skills.</p>
+    <div class="btnrow"><button class="btn" data-go="modules">See all 18 modules &rarr;</button><button class="btn ghost" data-go="level5">The Level 5 pathway</button></div>
+  </div>
+  <div class="grid">
+    <div class="slab tilt"><h3>1 year</h3><p>Institutional training at VTA Narahenpita</p></div>
+    <div class="slab tilt"><h3>6 months</h3><p>On-the-job training (OJT) in the workplace</p></div>
+    <div class="slab tilt"><h3>18 modules</h3><p>Nine in Semester 1, nine in Semester 2</p></div>
+    <div class="slab tilt"><h3>18+ games</h3><p>A game for each module, plus web games</p></div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section class="screen" id="s-modules">
+  <span class="eyebrow">Modules</span>
+  <h1>Pick a module</h1>
+  <p>Open any module to read what it covers and play its game.</p>
+  <div class="semhead"><h2>Semester 1</h2></div>
+  <div class="grid" id="sem1Cards"></div>
+  <div class="semhead"><h2>Semester 2</h2></div>
+  <div class="grid" id="sem2Cards"></div>
+</section>
+
+<!-- SINGLE MODULE -->
+<section class="screen" id="s-module">
+  <div class="btnrow" style="margin:0 0 16px"><button class="btn ghost" data-go="modules">&larr; All modules</button></div>
+  <div id="moduleBody"></div>
+</section>
+
+<!-- LEVEL 5 -->
+<section class="screen" id="s-level5">
+  <span class="eyebrow">Level 5 pathway</span>
+  <h1>Where NVQ Level 5 fits</h1>
+  <div class="two">
+    <div class="slab tilt">
+      <div class="ladder">
+        <div class="rung"><span class="lvl">Level 1</span><div><strong>Basic Entry Skills</strong></div></div>
+        <div class="rung"><span class="lvl">Level 2</span><div><strong>Operative Level</strong></div></div>
+        <div class="rung"><span class="lvl">Level 3</span><div><strong>Certificate Level</strong><br><span style="font-size:14px;color:rgba(255,255,255,.7)">Computer Applications Assistant</span></div></div>
+        <div class="rung"><span class="lvl">Level 4</span><div><strong>National Certificate</strong><br><span style="font-size:14px;color:rgba(255,255,255,.7)">ICT Technician + 6 months OJT</span></div></div>
+        <div class="rung l5"><span class="lvl">Level 5</span><div><strong>National Diploma in ICT</strong><br><span style="font-size:14px">1 year institutional training + 6 months OJT</span></div></div>
+        <div class="rung"><span class="lvl">Level 6</span><div><strong>Higher National Diploma</strong></div></div>
+        <div class="rung"><span class="lvl">Level 7</span><div><strong>Bachelor of Technology</strong></div></div>
+      </div>
+    </div>
+    <div class="slab tilt">
+      <h2>Level 5 at a glance</h2>
+      <p>The National Diploma in ICT is the step between Level 4 technician skills and the higher levels. You build software, networks, databases and web skills across two semesters.</p>
+      <div class="btnrow"><button class="btn" data-go="modules">Explore the modules</button><button class="btn ghost" data-go="games">Play the games</button></div>
+    </div>
+  </div>
+  <div class="slab tilt" style="margin-top:18px">
+    <h2>Official modules</h2>
+    <div class="tbl" style="margin-top:10px"><table>
+      <thead><tr><th>Semester</th><th>Module code</th><th>Module</th></tr></thead>
+      <tbody id="levelTable"></tbody>
+    </table></div>
+  </div>
+</section>
+
+<!-- GAMES -->
+<section class="screen" id="s-games">
+  <span class="eyebrow">Games</span>
+  <h1>Play and learn</h1>
+  <div class="two" style="align-items:center">
+    <div class="slab" style="display:flex;justify-content:center">
+      <div class="wheel-stage">
+        <div class="needle"></div>
+        <div class="wheel" id="wheel"></div>
+        <button class="spin" onclick="spinWheel()">SPIN</button>
+      </div>
+    </div>
+    <div class="slab">
+      <h2>Spin the wheel</h2>
+      <p>Spin to choose the NVQ level to focus on next, then try the games below.</p>
+      <div class="wmsg" id="wheelMsg">Press SPIN in the middle of the wheel.</div>
+    </div>
+  </div>
+
+  <div class="slab">
+    <h2>Web games</h2>
+    <div class="tabs" data-group="web">
+      <button class="on" data-game="gTower">HTML Builder Tower</button>
+      <button data-game="gCss">CSS Makeover</button>
+      <button data-game="gSprint">Quiz Sprint</button>
+      <button data-game="gPhish">Spot the Phish 2.0</button>
+    </div>
+    <div id="gTower" class="game on"></div>
+    <div id="gCss" class="game"></div>
+    <div id="gSprint" class="game"></div>
+    <div id="gPhish" class="game"></div>
+  </div>
+
+  <div class="slab">
+    <h2>20 HTML practice games</h2>
+    <div class="tabs" data-group="code">
+      <button class="on" data-game="gDrag">1. Drag &amp; Drop (8)</button>
+      <button data-game="gFill">2. Match the Code (7)</button>
+      <button data-game="gLive">3. Live Code &amp; Output (5)</button>
+    </div>
+    <div id="gDrag" class="game on">
+      <p>Drag a tag into the empty space, or tap a tag and then tap the space.</p>
+      <div class="bank" id="tagBank"></div>
+      <div id="ddQuestions"></div>
+    </div>
+    <div id="gFill" class="game"><p>Look at the page preview and type the missing HTML tag.</p><div id="fillQuestions"></div></div>
+    <div id="gLive" class="game">
+      <div class="tabs" id="liveTabs"></div>
+      <div class="bank" id="livePrompt" style="font-weight:700;color:#ffe08a"></div>
+      <div class="split">
+        <div>
+          <label style="font-weight:700;display:block;margin-bottom:6px">Write your HTML:</label>
+          <textarea id="liveEditor" oninput="updateLiveFrame()"></textarea>
+          <div style="margin-top:10px"><button class="btn" onclick="checkLiveTask()">Check output</button></div>
+        </div>
+        <div>
+          <label style="font-weight:700;display:block;margin-bottom:6px">Live output:</label>
+          <iframe id="liveFrame"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<nav class="dock" id="dock" aria-label="Main menu">
+  <button data-go="welcome"><span class="ic">🏠</span><span class="lb">Home</span></button>
+  <button data-go="overview"><span class="ic">📘</span><span class="lb">Overview</span></button>
+  <button data-go="modules"><span class="ic">🧩</span><span class="lb">Modules</span></button>
+  <button data-go="level5"><span class="ic">🎓</span><span class="lb">Level 5</span></button>
+  <button data-go="games"><span class="ic">🎮</span><span class="lb">Games</span></button>
+</nav>
+
+<script>
+/* ---------- Utilities ---------- */
+const shuffle = a => [...a].sort(()=>Math.random()-0.5);
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const doneSet = new Set();
+function markDone(key){ doneSet.add(key); }
+function btn(text, cls, fn){ const b=document.createElement('button'); b.className=cls||'tile'; b.textContent=text; b.addEventListener('click',fn); return b; }
+function shakeEl(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+
+/* ---------- Data ---------- */
+const modules = [
+ {code:"K72T001M01",name:"User requirements for software solution",sem:1,unit:"K72T001U01",game:"quiz",desc:"Learn how to gather and document what users need from a software solution.",points:["Gathering user needs","Writing clear requirements","Checking requirements with users"],
+  q:"What is the main purpose of gathering user requirements?",o:["To choose the programming language","To understand what the user needs the software to do","To write the final code"],a:1},
+ {code:"K72T001M02",name:"System analysis and design",sem:1,unit:"K72T001U02",game:"quiz",desc:"Study existing systems and design new ones with clear diagrams and plans.",points:["Analysing current systems","Drawing data flow diagrams","Designing the new system"],
+  q:"Which diagram shows how data moves through a system?",o:["Data Flow Diagram","Pie chart","Gantt chart"],a:0},
+ {code:"K72T001M03",name:"Mathematics For Computing",sem:1,unit:"All Units",game:"bingo",desc:"The number systems, sets, statistics and logic that computing depends on.",points:["Number systems and conversion","Sets and logic","Statistics and floating point"],
+  q:"What is the decimal number 5 in binary?",o:["110","101","011"],a:1},
+ {code:"K72T001M04",name:"Digital Electronics and Computer Architecture",sem:1,unit:"All Units",game:"logic",desc:"How logic gates, circuits and processors work inside a computer.",points:["Logic gates and truth tables","Combinational circuits","Computer architecture basics"],
+  q:"Which logic gate gives output 1 only when both inputs are 1?",o:["OR","XOR","AND"],a:2},
+ {code:"K72T001M05",name:"Object Oriented Programming Concepts",sem:1,unit:"K72T001U04, K72T001U07",game:"quiz",desc:"Classes, objects and the main principles of object-oriented design.",points:["Classes and objects","Encapsulation","Inheritance and polymorphism"],
+  q:"Which OOP principle hides the internal details of an object?",o:["Encapsulation","Compilation","Iteration"],a:0},
+ {code:"K72T001M06",name:"Data Structures and Algorithms",sem:1,unit:"K72T001U04, K72T001U07",game:"stack",desc:"Organise data efficiently and solve problems with well-designed algorithms.",points:["Stacks and queues","Linked lists and trees","Searching and sorting"],
+  q:"Which data structure follows Last In, First Out (LIFO)?",o:["Queue","Stack","Array"],a:1},
+ {code:"K72T001M07",name:"Web Site Design and Hosting",sem:1,unit:"K72T001U06, K72T001U07",game:"tower",desc:"Plan, build and publish a professional website using HTML and CSS.",points:["HTML structure and tags","Layout and styling with CSS","Hosting and publishing a site"],
+  q:"What does HTML stand for?",o:["HyperText Markup Language","High Tech Modern Layout","Home Tool Management Link"],a:0},
+ {code:"K72T001M08",name:"Creative design for print media",sem:1,unit:"K72T001U05",game:"colour",desc:"Design posters, flyers and other print pieces with good layout and colour.",points:["Layout and composition","Colour models for print","Preparing files for printing"],
+  q:"Which colour model is used for most commercial printing?",o:["RGB","CMYK","HSV"],a:1},
+ {code:"EMPM02",name:"Workplace Communications Management",sem:1,unit:"EMPU02",game:"phish",desc:"Communicate clearly at work, in writing and in person, and spot unsafe messages.",points:["Clear written messages","Active listening","Confirming understanding"],
+  q:"What is a good way to confirm a message was understood?",o:["Ask the other person to summarise it back","Send it again without any reply","Assume it was understood"],a:0},
+ {code:"K72T001M09",name:"Software Testing & Quality Assurance",sem:2,unit:"K72T001U04, K72T001U07",game:"bug",desc:"Test software properly so that defects are found before users find them.",points:["Writing test cases","Test planning","Quality assurance practice"],
+  q:"What is the purpose of a test case?",o:["To check that the software behaves as expected","To design a logo","To store data"],a:0},
+ {code:"K72T001M10",name:"Web Application Development",sem:2,unit:"K72T001U07",game:"css",desc:"Build interactive web applications that run in the browser and on a server.",points:["Client-side scripting","Handling user input","Connecting to a server"],
+  q:"Which language adds interactivity that runs in the browser?",o:["JavaScript","SQL","CSS"],a:0},
+ {code:"K72T001M11",name:"Database Management Systems",sem:2,unit:"K72T001U03",game:"quiz",desc:"Design databases and query them with SQL.",points:["Tables and relationships","SQL queries","Keeping data correct"],
+  q:"Which SQL command retrieves data from a table?",o:["SELECT","DELETE","CREATE"],a:0},
+ {code:"K72T001M12",name:"Multimedia production",sem:2,unit:"K72T001U06, K72T001U07",game:"quiz",desc:"Produce images, audio and video for multimedia projects.",points:["Image and audio editing","Video basics","Combining media"],
+  q:"What does frame rate measure in a video?",o:["Frames per second","File size","Colour depth"],a:0},
+ {code:"K72T001M13",name:"Computer Networks",sem:2,unit:"K72T001U08",game:"relay",desc:"Understand how computers connect, share data and talk to each other.",points:["IP addressing","Network devices","Common protocols"],
+  q:"What does IP stand for in an IP address?",o:["Internet Protocol","Internal Program","Input Port"],a:0},
+ {code:"K72T001M14",name:"Cyber Security and Cloud computing",sem:2,unit:"K72T001U08",game:"password",desc:"Protect systems and data, and understand how cloud services work.",points:["Account security","Threats and defences","Cloud service models"],
+  q:"What does two-factor authentication add to a login?",o:["A second verification step","A faster password","A new username"],a:0},
+ {code:"K72T001M15",name:"Developing Mobile App",sem:2,unit:"K72T001U09",game:"quiz",desc:"Build apps for mobile devices and test them on real screens.",points:["Mobile user interfaces","App logic","Testing on devices"],
+  q:"Which of these is a mobile operating system?",o:["Android","Ubuntu Server","Windows Server"],a:0},
+ {code:"EMPM01",name:"Workplace Information Management",sem:2,unit:"EMPU01",game:"quiz",desc:"Store, organise and retrieve workplace records reliably.",points:["Naming and filing records","Information access","Keeping records up to date"],
+  q:"What makes workplace records easy to find later?",o:["Consistent naming and organised folders","Saving everything on the desktop","Deleting old files at random"],a:0},
+ {code:"EMPM03",name:"Planning and scheduling work at workplace",sem:2,unit:"EMPU03",game:"gantt",desc:"Plan tasks, timelines and resources for a workplace project.",points:["Breaking work into tasks","Timelines and deadlines","Tracking progress"],
+  q:"What is a Gantt chart used for?",o:["Showing tasks and their timelines","Storing passwords","Drawing circuits"],a:0}
+];
+
+/* ---------- Routing ---------- */
+const screenMap = {welcome:'s-welcome',overview:'s-overview',modules:'s-modules',module:'s-module',level5:'s-level5',games:'s-games'};
+function showRoute(){
+  const [name,arg] = (location.hash || '#welcome').slice(1).split('/');
+  const id = screenMap[name] ? name : 'welcome';
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  const el = document.getElementById(screenMap[id]);
+  void el.offsetWidth; el.classList.add('on');
+  if(id==='module') renderModule(arg);
+  const stepName = id==='module' ? 'modules' : id;
+  document.querySelectorAll('.step,#dock button').forEach(b=>b.classList.toggle('on', b.dataset.go===stepName));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.addEventListener('click',e=>{
+  const go = e.target.closest('[data-go]');
+  if(go) location.hash = go.dataset.go;
+  const tab = e.target.closest('.tabs button[data-game]');
+  if(tab) switchTab(tab);
+});
+window.addEventListener('hashchange',showRoute);
+
+function switchTab(btn){
+  const group = btn.parentElement;
+  group.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  const scope = group.parentElement;
+  scope.querySelectorAll(':scope > .game').forEach(g=>g.classList.remove('on'));
+  document.getElementById(btn.dataset.game).classList.add('on');
+}
+
+/* Pointer tilt */
+document.addEventListener('pointermove',e=>{
+  const card = e.target.closest('.tilt, .mcard');
+  document.querySelectorAll('.tilt.live,.mcard.live').forEach(c=>{ if(c!==card){ c.style.transform=''; c.classList.remove('live'); } });
+  if(!card || e.pointerType==='touch') return;
+  const r = card.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+  card.classList.add('live');
+  card.style.transform=`perspective(900px) rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg)`;
+});
+
+/* ---------- Generic quiz ---------- */
+function makeQuiz(item, onCorrect){
+  const wrap=document.createElement('div');
+  wrap.className='qbox';
+  wrap.innerHTML=`<div style="font-weight:700;margin-bottom:8px">${item.q}</div><div class="opts"></div><div class="feedback"></div>`;
+  const optsBox=wrap.querySelector('.opts'), fb=wrap.querySelector('.feedback');
+  item.o.forEach((text,j)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=text;
+    b.addEventListener('click',()=>{
+      if(wrap.dataset.done) return;
+      wrap.dataset.done='1';
+      optsBox.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      if(j===item.a){ b.classList.add('right'); fb.textContent='Correct!'; fb.style.color='#5ee6b0'; if(onCorrect) onCorrect(); }
+      else { b.classList.add('wrong'); optsBox.children[item.a].classList.add('right'); fb.textContent='Not quite. The correct answer is highlighted.'; fb.style.color='#ff8fab'; }
+    });
+    optsBox.appendChild(b);
+  });
+  return wrap;
+}
+
+/* Safety quiz on welcome page */
+[
+  {q:"Which part of the email is a warning sign?",o:["The sender is a real school teacher","The message creates urgency and asks you to act within 24 hours","It says Dear student"],a:1},
+  {q:"What should you do with a link that asks for your password?",o:["Type your password quickly to avoid losing access","Do not click it. Open the official website yourself and check","Forward it to your friends"],a:1},
+  {q:"Which habit keeps your accounts safer?",o:["Using one password for everything","Using a unique password and two-factor authentication","Writing your password on a sticky note"],a:1}
+].forEach(it=>document.getElementById('safetyQuiz').appendChild(makeQuiz(it)));
+
+/* ---------- Module cards & module pages ---------- */
+function buildModuleCards(){
+  const card=(m,i)=>`<div class="mcard tilt ${m.sem===2?'sem2':''}" data-go="module/${m.code}"><div class="num">${String(i+1).padStart(2,'0')}</div><div class="t"><span class="code">${m.code}</span><h3 style="margin-top:8px">${m.name}</h3></div></div>`;
+  document.getElementById('sem1Cards').innerHTML=modules.map((m,i)=>m.sem===1?card(m,i):'').join('');
+  document.getElementById('sem2Cards').innerHTML=modules.map((m,i)=>m.sem===2?card(m,i):'').join('');
+  document.getElementById('levelTable').innerHTML=modules.map(m=>`<tr><td>Semester ${m.sem}</td><td><span class="code">${m.code}</span></td><td>${m.name}</td></tr>`).join('');
+}
+function renderModule(code){
+  const idx=modules.findIndex(m=>m.code===code);
+  const body=document.getElementById('moduleBody');
+  if(idx<0){ body.innerHTML='<p>Module not found.</p>'; return; }
+  const m=modules[idx], next=modules[(idx+1)%modules.length];
+  body.innerHTML=`
+    <span class="eyebrow">Semester ${m.sem} &middot; <span class="code">${m.code}</span></span>
+    <h1>${m.name}</h1>
+    <div class="module-detail" style="margin-top:16px">
+      <div class="slab tilt">
+        <h2>About this module</h2>
+        <p>${m.desc}</p>
+        <h3 style="margin-top:12px">You will cover</h3>
+        <ul class="points">${m.points.map(p=>`<li>${p}</li>`).join('')}</ul>
+        <p style="margin-top:12px;color:rgba(255,255,255,.6);font-size:14px">Related competency units: ${m.unit}</p>
+      </div>
+      <div class="slab">
+        <h2>Module game</h2>
+        <div id="modGame"></div>
+        <div class="btnrow"><button class="btn ghost" data-go="modules">Back to modules</button><button class="btn" data-go="module/${next.code}">Next module &rarr;</button></div>
+      </div>
+    </div>`;
+  renderGame(m.game, document.getElementById('modGame'), m);
+}
+
+/* ---------- Game renderer (module games + web games) ---------- */
+function renderGame(key, root, m){
+  root.innerHTML='';
+  const g = games[key] || games.quiz;
+  g(root, m);
+}
+
+const games = {};
+
+/* Quiz (default module game) */
+games.quiz = (root,m)=>{
+  root.appendChild(makeQuiz(m, ()=>markDone('mod-'+m.code)));
+};
+
+/* Binary Bingo (M03) */
+games.bingo = (root)=>{
+  const pairs=[[5,"101"],[9,"1001"],[12,"1100"],[7,"111"]];
+  root.innerHTML=`<p>Tap a decimal number, then tap its binary match.</p><div class="split"><div data-c="d"></div><div data-c="b"></div></div><div class="feedback"></div>`;
+  const dCol=root.querySelector('[data-c=d]'), bCol=root.querySelector('[data-c=b]'), fb=root.querySelector('.feedback');
+  let sel=null, found=0;
+  shuffle(pairs.map(p=>p[0])).forEach(v=>dCol.appendChild(btn(String(v),'tile',function(){
+    if(this.disabled) return;
+    dCol.querySelectorAll('.tile').forEach(t=>t.classList.remove('on')); this.classList.add('on'); sel={v,el:this};
+  })));
+  shuffle(pairs.map(p=>p[1])).forEach(v=>bCol.appendChild(btn(v,'tile',function(){
+    if(this.disabled) return;
+    if(!sel){ fb.textContent='Pick a decimal number first.'; return; }
+    const correct=pairs.find(p=>p[0]===sel.v)[1]===v;
+    if(correct){ sel.el.classList.add('right'); this.classList.add('right'); sel.el.disabled=true; this.disabled=true; found++; fb.textContent='Match!'; fb.style.color='#5ee6b0'; if(found===pairs.length){ fb.textContent='All matched! Well done.'; markDone('mod-M03'); } }
+    else { this.classList.add('wrong'); shakeEl(this); fb.textContent='Not a match. Try again.'; fb.style.color='#ff8fab'; setTimeout(()=>this.classList.remove('wrong'),600); }
+    sel=null; dCol.querySelectorAll('.tile').forEach(t=>t.classList.remove('on'));
+  })));
+};
+
+/* Logic Gate Lights (M04) */
+games.logic = (root)=>{
+  root.innerHTML=`
+    <p>Turn the switches on or off, choose a gate, then predict the lamp.</p>
+    <div class="split">
+      <div>
+        <div class="bank" style="justify-content:space-around">
+          <button class="tile" data-s="A">A: OFF</button><button class="tile" data-s="B">B: OFF</button>
+        </div>
+        <select class="sel" id="lgGate"><option value="AND">AND gate</option><option value="OR">OR gate</option></select>
+        <div class="btnrow"><button class="btn" data-p="on">Predict: lamp ON</button><button class="btn ghost" data-p="off">Predict: lamp OFF</button></div>
+      </div>
+      <div style="text-align:center">
+        <div id="lamp" style="width:110px;height:110px;margin:10px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#777);box-shadow:0 0 0 rgba(255,209,102,0);transition:all .4s"></div>
+        <div class="feedback" id="lgMsg"></div>
+      </div>
+    </div>`;
+  const st={A:0,B:0}; let predicted=null;
+  const lamp=root.querySelector('#lamp'), msg=root.querySelector('#lgMsg');
+  const update=()=>{
+    const gate=root.querySelector('#lgGate').value;
+    const out = gate==='AND' ? (st.A&&st.B) : (st.A||st.B);
+    lamp.style.background = out ? 'radial-gradient(circle at 35% 30%,#fff7d6,#ffd166)' : 'radial-gradient(circle at 35% 30%,#fff,#777)';
+    lamp.style.boxShadow = out ? '0 0 60px 12px rgba(255,209,102,.7)' : '0 0 0 rgba(255,209,102,0)';
+    return out ? 1 : 0;
+  };
+  root.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.s; st[k]=st[k]?0:1; b.textContent=`${k}: ${st[k]?'ON':'OFF'}`; b.classList.toggle('on',!!st[k]); update(); msg.textContent='';
+  }));
+  root.querySelector('#lgGate').addEventListener('change',()=>{ update(); msg.textContent=''; });
+  root.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{
+    const want=b.dataset.p==='on'?1:0, out=update(); predicted=want;
+    msg.textContent = (want===out) ? 'Your prediction is correct!' : 'Not quite. Check the gate rule: AND needs both ON, OR needs one ON.';
+    msg.style.color = (want===out)?'#5ee6b0':'#ff8fab';
+    if(want===out) markDone('mod-M04');
+  }));
+};
+
+/* Stack Plates (M06) */
+games.stack = (root)=>{
+  root.innerHTML=`
+    <p>Push plates A, B and C onto the stack, then pop one off. Which plate leaves first?</p>
+    <div class="bank" id="stBtns"></div>
+    <div class="grid" id="stView" style="grid-template-columns:1fr;gap:6px;max-width:220px;margin:12px auto;min-height:150px"></div>
+    <div class="feedback" id="stMsg"></div>`;
+  let stack=[];
+  const btns=root.querySelector('#stBtns'), view=root.querySelector('#stView'), msg=root.querySelector('#stMsg');
+  const draw=()=>{ view.innerHTML=stack.slice().reverse().map((p,i)=>`<div style="padding:12px;border-radius:12px;text-align:center;font-weight:800;background:linear-gradient(180deg,#ffe08a,#f4a261);color:#2a0612;box-shadow:0 6px 0 #b8562a;animation:pageIn .4s both">Plate ${p}</div>`).join('')||'<div style="opacity:.6;text-align:center">Stack is empty</div>'; };
+  ['A','B','C'].forEach(p=>btns.appendChild(btn(`Push ${p}`,'tile',function(){ if(stack.includes(p)) return; stack.push(p); this.disabled=true; draw(); })));
+  btns.appendChild(btn('Pop','tile',()=>{
+    if(!stack.length){ msg.textContent='Nothing to pop.'; return; }
+    const p=stack.pop(); draw();
+    msg.textContent=`Plate ${p} was removed first. The last plate pushed is the first plate removed: Last In, First Out (LIFO).`;
+    msg.style.color='#ffe08a'; markDone('mod-M06');
+  }));
+};
+
+/* Bug Hunt (M09) */
+games.bug = (root)=>{
+  root.innerHTML=`
+    <p>This function should add two numbers, but it has a bug. Which test case catches it?</p>
+    <pre class="mono">function add(a, b) {
+  return a - b;   // bug: should be +
+}</pre>`;
+  const items={q:"Which test case catches the bug?",o:["add(0, 0) should equal 0","add(2, 3) should equal 5","add(10, 0) should equal 10"],a:1};
+  root.appendChild(makeQuiz(items, ()=>markDone('mod-M09')));
+};
+
+/* HTML Builder Tower (M07 web) */
+const towerRounds=[
+  {q:"Which tag makes a paragraph?",o:["<p>","<h1>","<b>"],a:0},
+  {q:"Which tag makes a link?",o:["<a>","<img>","<br>"],a:0},
+  {q:"Which tag is the largest heading?",o:["<h6>","<h1>","<title>"],a:1},
+  {q:"Which tag makes a line break?",o:["<br>","<hr>","<li>"],a:0},
+  {q:"Which tag makes a button?",o:["<button>","<div>","<span>"],a:0}
+];
+games.tower = (root)=>{
+  root.innerHTML=`<p>Each correct tag adds a floor. A wrong tag makes the tower wobble.</p><div class="tower" id="tw"></div><div class="qbox" id="twQ"></div>`;
+  const tw=root.querySelector('#tw'), qbox=root.querySelector('#twQ');
+  let round=0, floors=0;
+  const show=()=>{
+    if(round>=towerRounds.length){ qbox.innerHTML=`<strong>Tower complete with ${floors} floors!</strong>`; markDone('web-tower'); return; }
+    const r=towerRounds[round];
+    qbox.innerHTML=`<div style="font-weight:700;margin-bottom:6px">${r.q}</div>`;
+    r.o.forEach((t,j)=>qbox.appendChild(btn(t,'tile',function(){
+      if(j===r.a){ floors++; const f=document.createElement('div'); f.className='floor'; f.style.width=(100-floors*10)+'%'; tw.appendChild(f); round++; show(); }
+      else { tw.classList.remove('wobble'); void tw.offsetWidth; tw.classList.add('wobble'); }
+    })));
+  };
+  show();
+};
+
+/* CSS Makeover (M10 web) */
+games.css = (root)=>{
+  const target={bg:'#fff1f2',color:'#9b1d3f',font:'Georgia, serif'};
+  root.innerHTML=`
+    <p>Match the target design by choosing a background, text colour and font.</p>
+    <div class="split">
+      <div>
+        <h3>Target design</h3>
+        <div class="preview" style="background:${target.bg};color:${target.color};font-family:${target.font};padding:22px;border-radius:14px"><strong>VTA Open Day</strong><p style="color:inherit;margin:6px 0 0">Welcome to NVQ Level 5 in ICT.</p></div>
+      </div>
+      <div>
+        <h3>Your design</h3>
+        <select class="sel" id="cssBg"><option value="#ffffff">Background: White</option><option value="#fff1f2">Background: Light rose</option><option value="#ffd166">Background: Gold</option></select>
+        <select class="sel" id="cssColor"><option value="#111827">Text: Black</option><option value="#9b1d3f">Text: Maroon</option><option value="#ffd166">Text: Gold</option></select>
+        <select class="sel" id="cssFont"><option value="Arial, sans-serif">Font: Sans-serif</option><option value="Georgia, serif">Font: Serif</option><option value="monospace">Font: Monospace</option></select>
+        <div class="preview" id="cssPrev" style="padding:22px;border-radius:14px;margin-top:10px;transition:all .3s"><strong>VTA Open Day</strong><p style="color:inherit;margin:6px 0 0">Welcome to NVQ Level 5 in ICT.</p></div>
+        <div class="btnrow"><button class="btn" id="cssCheck">Check my design</button></div>
+        <div class="feedback" id="cssMsg"></div>
+      </div>
+    </div>`;
+  const prev=root.querySelector('#cssPrev'), msg=root.querySelector('#cssMsg');
+  const apply=()=>{ prev.style.background=root.querySelector('#cssBg').value; prev.style.color=root.querySelector('#cssColor').value; prev.style.fontFamily=root.querySelector('#cssFont').value; };
+  root.querySelectorAll('select').forEach(s=>s.addEventListener('change',()=>{ apply(); msg.textContent=''; }));
+  root.querySelector('#cssCheck').addEventListener('click',()=>{
+    const ok = root.querySelector('#cssBg').value===target.bg && root.querySelector('#cssColor').value===target.color && root.querySelector('#cssFont').value===target.font;
+    msg.textContent = ok ? 'Perfect match! You styled the page like the target.' : 'Not yet. Compare the target and try again.';
+    msg.style.color = ok ? '#5ee6b0' : '#ff8fab';
+    if(ok) markDone('web-css');
+  });
+  apply();
+};
+
+/* Quiz Sprint (web, all modules, 60 seconds) */
+games.sprint = (root)=>{
+  const pool=modules.map(m=>({q:m.q,o:m.o,a:m.a}));
+  root.innerHTML=`
+    <p>Answer as many questions as you can in 60 seconds. Questions come from all modules.</p>
+    <div class="btnrow" style="align-items:center;margin:0 0 12px"><button class="btn" id="spStart">Start</button><span class="timer" id="spTime">60</span><span class="pill" id="spScore">Score: 0</span></div>
+    <div id="spQ"></div>
+    <div class="qbox" style="margin-top:12px"><h3>Leaderboard (this device)</h3><ol class="board" id="spBoard" style="padding-left:20px;margin:0"></ol></div>`;
+  const qEl=root.querySelector('#spQ'), tEl=root.querySelector('#spTime'), sEl=root.querySelector('#spScore'), bEl=root.querySelector('#spBoard');
+  const readBoard=()=>{ try{ return JSON.parse(localStorage.getItem('vta_sprint')||'[]'); }catch(e){ return []; } };
+  const drawBoard=()=>{ bEl.innerHTML=readBoard().slice(0,5).map(x=>`<li>${x.score} points</li>`).join('')||'<li>No scores yet</li>'; };
+  drawBoard();
+  let timer=null, left=60, score=0, order=[];
+  const next=()=>{
+    const item=order.shift() || (order=shuffle(pool), order.shift());
+    qEl.innerHTML=''; qEl.appendChild(makeQuiz(item, ()=>{ score++; sEl.textContent=`Score: ${score}`; }));
+    qEl.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>setTimeout(next,700),{once:true}));
+  };
+  root.querySelector('#spStart').addEventListener('click',function(){
+    if(timer) return;
+    this.disabled=true; left=60; score=0; sEl.textContent='Score: 0'; order=shuffle(pool);
+    next();
+    timer=setInterval(()=>{
+      left--; tEl.textContent=left;
+      if(left<=0){
+        clearInterval(timer); timer=null;
+        qEl.innerHTML=`<strong>Time is up! Your score: ${score}</strong>`;
+        try{ const b=readBoard(); b.push({score,at:Date.now()}); b.sort((x,y)=>y.score-x.score); localStorage.setItem('vta_sprint',JSON.stringify(b.slice(0,10))); }catch(e){}
+        drawBoard(); this.disabled=false; markDone('web-sprint');
+      }
+    },1000);
+  });
+};
+
+/* Spot the Phish 2.0 (EMPM02 + web) */
+games.phish = (root)=>{
+  root.innerHTML=`
+    <p>Tap each warning sign in the email. There are four.</p>
+    <div class="email">
+      <div class="hd">From: <span class="flag" data-f="1">support@secure-check.example</span> &nbsp;|&nbsp; Subject: <span class="flag" data-f="2">URGENT: Account closed in 24 hours!</span></div>
+      <p>Dear <span class="flag" data-f="3">customer</span>, we noticed unusual activity. To keep your account, <span class="flag" data-f="4">enter your password on the page below</span> now.</p>
+    </div>
+    <div class="feedback" id="phMsg"></div>`;
+  const msg=root.querySelector('#phMsg'); let found=0;
+  root.querySelectorAll('.flag').forEach(f=>f.addEventListener('click',()=>{
+    if(f.classList.contains('found')) return;
+    f.classList.add('found'); found++;
+    msg.textContent=`Warning sign found (${found}/4).`; msg.style.color='#ffe08a';
+    if(found===4){ msg.textContent='You found all four warning signs! Never type your password into a link from a message.'; msg.style.color='#5ee6b0'; markDone('phish'); }
+  }));
+};
+
+/* Colour Match (M08) */
+games.colour = (root)=>{
+  const target={c:0,m:60,y:80,k:0};
+  root.innerHTML=`
+    <p>Set the CMYK inks (0 to 100) to match the target colour, then check.</p>
+    <div class="split">
+      <div><div class="swatch" id="coTarget" style="background:${cmykToRgb(target)}"></div><p style="font-size:13px;margin-top:6px">Target</p></div>
+      <div><div class="swatch" id="coMine"></div><p style="font-size:13px;margin-top:6px">Your mix</p></div>
+    </div>
+    ${['c','m','y','k'].map(k=>`<label style="display:block;margin-top:10px;font-weight:700;text-transform:uppercase">${k.toUpperCase()}: <span id="v-${k}">0</span><input type="range" min="0" max="100" value="0" data-k="${k}" style="width:100%"></label>`).join('')}
+    <div class="btnrow"><button class="btn" id="coCheck">Check match</button></div>
+    <div class="feedback" id="coMsg"></div>`;
+  const vals={c:0,m:0,y:0,k:0};
+  const mine=root.querySelector('#coMine'), msg=root.querySelector('#coMsg');
+  root.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('input',()=>{
+    vals[r.dataset.k]=+r.value; root.querySelector('#v-'+r.dataset.k).textContent=r.value; mine.style.background=cmykToRgb(vals);
+  }));
+  mine.style.background=cmykToRgb(vals);
+  root.querySelector('#coCheck').addEventListener('click',()=>{
+    const close=['c','m','y','k'].every(k=>Math.abs(vals[k]-target[k])<=15);
+    msg.textContent = close ? 'Close match! Printed colours come from these four inks.' : 'Not close yet. Adjust the sliders and try again.';
+    msg.style.color = close ? '#5ee6b0' : '#ff8fab';
+    if(close) markDone('mod-M08');
+  });
+};
+function cmykToRgb(c){
+  const r=Math.round(255*(1-c.c/100)*(1-c.k/100)), g=Math.round(255*(1-c.m/100)*(1-c.k/100)), b=Math.round(255*(1-c.y/100)*(1-c.k/100));
+  return `rgb(${r},${g},${b})`;
+}
+
+/* Network Relay (M13) */
+games.relay = (root)=>{
+  const steps=["Split the data into packets","Add source and destination addresses","Routers forward each packet","Receiver puts the packets back together"];
+  root.innerHTML=`<p>Tap the steps in the correct order, from the sender to the receiver.</p><div class="bank" id="rlBank"></div><div class="feedback" id="rlMsg"></div>`;
+  const bank=root.querySelector('#rlBank'), msg=root.querySelector('#rlMsg');
+  let next=0;
+  shuffle(steps).forEach(s=>bank.appendChild(btn(s,'tile',function(){
+    if(this.disabled) return;
+    if(steps.indexOf(s)===next){ next++; this.disabled=true; this.classList.add('right'); msg.textContent=`Step ${next} of ${steps.length} done.`; msg.style.color='#ffe08a'; if(next===steps.length){ msg.textContent='Relay complete! Data travels as packets, and routers pass them along.'; msg.style.color='#5ee6b0'; markDone('mod-M13'); } }
+    else { shakeEl(this); msg.textContent='Not the next step. Try again.'; msg.style.color='#ff8fab'; }
+  })));
+};
+
+/* Password Fortress (M14) */
+games.password = (root)=>{
+  const words=["cloud","river","tiger"], syms=["!","#","$"], nums=["7","42"];
+  root.innerHTML=`
+    <p>Build a password from the pieces below. Longer passwords with symbols and numbers are stronger.</p>
+    <div class="bank" id="pwWords"></div><div class="bank" id="pwSyms"></div><div class="bank" id="pwNums"></div>
+    <div class="mono" id="pwOut" style="font-size:18px">(empty)</div>
+    <div class="btnrow"><button class="btn ghost" id="pwClear">Clear</button></div>
+    <div class="feedback" id="pwMsg"></div>`;
+  let pw='';
+  const out=root.querySelector('#pwOut'), msg=root.querySelector('#pwMsg');
+  const add=t=>{ pw+=t; refresh(); };
+  const refresh=()=>{
+    out.textContent = pw || '(empty)';
+    const hasSym=/[^a-z0-9]/i.test(pw), hasNum=/[0-9]/.test(pw), hasWord=words.some(w=>pw.includes(w));
+    const score=pw.length + (hasSym?4:0) + (hasNum?3:0) + (hasWord?0:3);
+    const label = score>=16 ? 'Strong' : score>=10 ? 'Good' : 'Weak';
+    msg.textContent = pw ? `Strength: ${label} (${pw.length} characters)` : '';
+    msg.style.color = label==='Strong'?'#5ee6b0':label==='Good'?'#ffe08a':'#ff8fab';
+    if(label==='Strong') markDone('mod-M14');
+  };
+  words.forEach(w=>root.querySelector('#pwWords').appendChild(btn(w,'tile',()=>add(w))));
+  syms.forEach(s=>root.querySelector('#pwSyms').appendChild(btn(s,'tile',()=>add(s))));
+  nums.forEach(n=>root.querySelector('#pwNums').appendChild(btn(n,'tile',()=>add(n))));
+  root.querySelector('#pwClear').addEventListener('click',()=>{ pw=''; refresh(); });
+  refresh();
+};
+
+/* Gantt Race (EMPM03) */
+games.gantt = (root)=>{
+  const tasks=[{n:'Plan',d:2},{n:'Invite',d:1},{n:'Setup',d:2}];
+  root.innerHTML=`
+    <p>Choose a start week for each task. Invitations must start after the plan is finished.</p>
+    ${tasks.map((t,i)=>`<div class="qbox"><div style="font-weight:700">${t.n} (${t.d} week${t.d>1?'s':''})</div><select class="sel" data-i="${i}">${[1,2,3,4,5,6].map(w=>`<option value="${w}">Start week ${w}</option>`).join('')}</select></div>`).join('')}
+    <div class="btnrow"><button class="btn" id="gtCheck">Show timeline</button></div>
+    <div id="gtBars" style="margin-top:14px"></div>
+    <div class="feedback" id="gtMsg"></div>`;
+  root.querySelector('#gtCheck').addEventListener('click',()=>{
+    const starts=[...root.querySelectorAll('select')].map(s=>+s.value);
+    const bars=root.querySelector('#gtBars');
+    bars.innerHTML=tasks.map((t,i)=>`<div style="display:grid;grid-template-columns:70px repeat(7,1fr);gap:3px;margin:4px 0;align-items:center"><span style="font-size:13px">${t.n}</span>${[1,2,3,4,5,6,7].map(w=>{ const on=w>=starts[i] && w<starts[i]+t.d; return `<div style="height:22px;border-radius:6px;background:${on?'linear-gradient(90deg,#ffd166,#f4a261)':'rgba(255,255,255,.08)'}"></div>`; }).join('')}</div>`).join('');
+    const planEnd=starts[0]+tasks[0].d;
+    const ok = starts[1]>=planEnd;
+    const msg=root.querySelector('#gtMsg');
+    msg.textContent = ok ? 'Good plan! Invitations start after the plan ends.' : 'Invitations start before the plan is finished. Move Invite later.';
+    msg.style.color = ok ? '#5ee6b0' : '#ff8fab';
+    if(ok) markDone('mod-EMPM03');
+  });
+};
+
+/* ---------- Spin wheel ---------- */
+const wheelLevels=["NVQ 1","NVQ 2","NVQ 3","NVQ 4","NVQ 5 in ICT","NVQ 6","NVQ 7"];
+const wheelMessages=[
+  "NVQ Level 1: Try the basic HTML tags in the code games.",
+  "NVQ Level 2: Practise the drag and drop challenges.",
+  "NVQ Level 3: Certificate level HTML challenge.",
+  "NVQ Level 4: ICT Technician challenge.",
+  "NVQ Level 5 in ICT: National Diploma. Try the module games and the Match the Code games.",
+  "NVQ Level 6: Higher National Diploma. Try the live code challenges.",
+  "NVQ Level 7: Bachelor of Technology. Try every live coding challenge."
+];
+const wheelEl=document.getElementById('wheel');
+wheelLevels.forEach((lbl,i)=>{
+  const a=i*(360/7)+(360/7)/2;
+  const d=document.createElement('div');
+  d.className='wlbl'; d.textContent=lbl;
+  d.style.transform=`rotate(${a}deg) translateY(-100px) rotate(${-a}deg)`;
+  wheelEl.appendChild(d);
+});
+let wheelDeg=0;
+function spinWheel(){
+  wheelDeg+=Math.floor(Math.random()*360)+1440;
+  wheelEl.style.transform=`rotateX(14deg) rotateZ(${wheelDeg}deg)`;
+  setTimeout(()=>{
+    const norm=(360-(wheelDeg%360))%360;
+    document.getElementById('wheelMsg').textContent=wheelMessages[Math.floor(norm/(360/7))];
+  },4000);
+}
+
+/* ---------- Code games: drag & drop, match the code, live code ---------- */
+const ddItems=[
+  {id:1,q:"1. Main heading:",pre:"",post:"Welcome to VTA</h1>",ans:"<h1>"},
+  {id:2,q:"2. Paragraph:",pre:"",post:"NVQ Level 5 in ICT.</p>",ans:"<p>"},
+  {id:3,q:"3. Bold text:",pre:"",post:"VTA Narahenpita</b>",ans:"<b>"},
+  {id:4,q:"4. Hyperlink:",pre:"",post:" href='https://vtasl.gov.lk'>Visit VTA</a>",ans:"<a"},
+  {id:5,q:"5. Image:",pre:"",post:" src='vta.jpg' alt='VTA'>",ans:"<img"},
+  {id:6,q:"6. Line break:",pre:"First line ",post:" Second line",ans:"<br>"},
+  {id:7,q:"7. Bullet list:",pre:"",post:"<li>HTML</li><li>CSS</li></ul>",ans:"<ul>"},
+  {id:8,q:"8. Button:",pre:"",post:"Apply Now</button>",ans:"<button>"}
+];
+let tappedTag=null;
+function initDD(){
+  const bank=document.getElementById('tagBank'), list=document.getElementById('ddQuestions');
+  shuffle(ddItems).forEach(item=>{
+    const chip=document.createElement('span');
+    chip.className='chip'; chip.textContent=item.ans; chip.draggable=true;
+    chip.addEventListener('dragstart',e=>e.dataTransfer.setData('text/plain',item.ans));
+    chip.addEventListener('click',()=>{ tappedTag=item.ans; bank.querySelectorAll('.chip').forEach(c=>c.classList.remove('sel')); chip.classList.add('sel'); });
+    bank.appendChild(chip);
+  });
+  ddItems.forEach(item=>{
+    const card=document.createElement('div');
+    card.className='qbox';
+    card.innerHTML=`<div style="font-weight:700;color:#ffe08a;margin-bottom:6px">${item.q}</div><code style="word-break:break-word">${esc(item.pre)} <span class="drop" data-ans="${esc(item.ans)}">Drop tag</span> ${esc(item.post)}</code>`;
+    const target=card.querySelector('.drop');
+    target.addEventListener('dragover',e=>e.preventDefault());
+    target.addEventListener('drop',e=>{ e.preventDefault(); checkDD(target,e.dataTransfer.getData('text/plain')); });
+    target.addEventListener('click',()=>{ if(tappedTag) checkDD(target,tappedTag); });
+    list.appendChild(card);
+  });
+}
+function checkDD(target,val){
+  if(val===target.dataset.ans){ target.textContent=val; target.classList.add('ok'); }
+  else { target.textContent='Wrong'; setTimeout(()=>{ if(!target.classList.contains('ok')) target.textContent='Drop tag'; },850); }
+}
+
+const fillItems=[
+  {id:9,title:"Game 9: Fill in the opening tag for the heading",view:"<h1 style='margin:0;color:#9b1d3f'>VTA Open Day</h1>",code:"___VTA Open Day</h1>",ans:"<h1>"},
+  {id:10,title:"Game 10: Close the paragraph tag",view:"<p style='margin:0'>NVQ Level 5 in ICT</p>",code:"<p>NVQ Level 5 in ICT___",ans:"</p>"},
+  {id:11,title:"Game 11: Make the word ICT italic",view:"<p style='margin:0'>Diploma in <i>ICT</i></p>",code:"Diploma in ___ICT</i>",ans:"<i>"},
+  {id:12,title:"Game 12: Underline the word",view:"<p style='margin:0'><u>Narahenpita</u></p>",code:"___Narahenpita</u>",ans:"<u>"},
+  {id:13,title:"Game 13: Add a horizontal line",view:"<div>Top<hr>Bottom</div>",code:"Top ___ Bottom",ans:"<hr>"},
+  {id:14,title:"Game 14: Start a numbered list",view:"<ol style='margin:0;padding-left:20px'><li>Semester 1</li><li>Semester 2</li></ol>",code:"___<li>Semester 1</li><li>Semester 2</li></ol>",ans:"<ol>"},
+  {id:15,title:"Game 15: Create a text input box",view:"<input type='text' placeholder='Student name' style='padding:6px'>",code:"___ type='text' placeholder='Student name'>",ans:"<input"}
+];
+function initFill(){
+  const list=document.getElementById('fillQuestions');
+  fillItems.forEach(item=>{
+    const card=document.createElement('div');
+    card.className='qbox';
+    card.innerHTML=`
+      <div style="font-weight:700;color:#ffe08a;margin-bottom:8px">${item.title}</div>
+      <div class="split">
+        <div class="preview"><div style="font-size:12px;font-weight:700;color:#6b7280;margin-bottom:6px">PAGE PREVIEW</div>${item.view}</div>
+        <div>
+          <div class="mono">${esc(item.code)}</div>
+          <input class="fill" type="text" placeholder="Type the missing tag, e.g. <h1>">
+          <div style="margin-top:10px"><button class="btn" style="padding:10px 16px">Check</button> <span class="out" style="margin-left:10px;font-weight:800"></span></div>
+        </div>
+      </div>`;
+    const input=card.querySelector('input'), out=card.querySelector('.out');
+    card.querySelector('button').addEventListener('click',()=>{
+      const ok=input.value.trim().toLowerCase()===item.ans.toLowerCase();
+      out.textContent=ok?'Correct!':'Try again'; out.style.color=ok?'#5ee6b0':'#ff8fab';
+    });
+    list.appendChild(card);
+  });
+}
+
+const liveItems=[
+  {id:16,btn:"Game 16",task:"Game 16: Use an <h1> tag to write your name (for example: <h1>Ahamed</h1>).",start:"<h1>My Name</h1>",test:c=>/<h1>.+<\/h1>/i.test(c)},
+  {id:17,btn:"Game 17",task:"Game 17: Make one <p> paragraph and one <button> below it.",start:"<p>Welcome to VTA</p>\n<button>Apply Now</button>",test:c=>/<p>.+<\/p>/i.test(c)&&/<button>.+<\/button>/i.test(c)},
+  {id:18,btn:"Game 18",task:"Game 18: Change the text colour to red.",start:"<h2 style='color: blue;'>NVQ Level 5 in ICT</h2>",test:c=>/color\s*:\s*(red|#f00|#ff0000)/i.test(c)},
+  {id:19,btn:"Game 19",task:"Game 19: Write two <li> items inside a <ul> list.",start:"<ul>\n  <li>Semester 1</li>\n  <li>Semester 2</li>\n</ul>",test:c=>/<ul>[\s\S]*<li>.+<\/li>[\s\S]*<li>.+<\/li>[\s\S]*<\/ul>/i.test(c)},
+  {id:20,btn:"Game 20",task:"Game 20: Make a small student card with an <h2> heading and a <p> paragraph.",start:"<div style='background:#fde2e8;padding:12px;border-radius:10px;border:2px solid #9b1d3f'>\n  <h2>VTA Student</h2>\n  <p>NVQ Level 5 in ICT</p>\n</div>",test:c=>/<h2>.+<\/h2>/i.test(c)&&/<p>.+<\/p>/i.test(c)}
+];
+let activeLive=liveItems[0];
+function initLive(){
+  const bar=document.getElementById('liveTabs');
+  liveItems.forEach((item,idx)=>{
+    const b=document.createElement('button');
+    b.textContent=item.btn;
+    if(idx===0) b.classList.add('on');
+    b.addEventListener('click',()=>{ bar.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); loadLive(item); });
+    bar.appendChild(b);
+  });
+  loadLive(liveItems[0]);
+}
+function loadLive(item){
+  activeLive=item;
+  document.getElementById('livePrompt').textContent=item.task;
+  document.getElementById('liveEditor').value=item.start;
+  updateLiveFrame();
+}
+function updateLiveFrame(){
+  document.getElementById('liveFrame').srcdoc=`<style>body{font-family:sans-serif;padding:12px;font-size:16px}</style>${document.getElementById('liveEditor').value}`;
+}
+function checkLiveTask(){
+  alert(activeLive.test(document.getElementById('liveEditor').value) ? 'Well done! You completed '+activeLive.btn+'.' : 'Check the instruction above and try again.');
+}
+
+/* ---------- Init ---------- */
+buildModuleCards();
+initDD();
+initFill();
+initLive();
+/* Web games render when the Games screen is first shown (so they start fresh) */
+['gTower','gCss','gSprint','gPhish'].forEach(()=>{});
+renderGame('tower', document.getElementById('gTower'));
+renderGame('css', document.getElementById('gCss'));
+renderGame('sprint', document.getElementById('gSprint'));
+renderGame('phish', document.getElementById('gPhish'));
+showRoute();
+setTimeout(()=>document.getElementById('preloader').classList.add('done'),2000);
+</script>
+</body>
+</html>
